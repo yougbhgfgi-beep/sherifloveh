@@ -1173,6 +1173,7 @@
                 db.collection('messages').add(newMsg);
                 setInput("");
                 
+                /*
                 if (!otherUserPresenceRef.current.online) {
                     setIsSimulatingTyping(true);
                     setTimeout(() => {
@@ -1187,6 +1188,7 @@
                         setIsSimulatingTyping(false);
                     }, 1500 + Math.random() * 2000);
                 }
+                */
             };
 
             return (

@@ -15,6 +15,10 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&family=Great+Vibes&display=swap"
         rel="stylesheet">
+    
+    <!-- Firebase JS SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 
     <script>
         tailwind.config = {
@@ -232,6 +236,21 @@
     <div id="root"></div>
 
     <script type="text/babel">
+        // --- Firebase Init ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbSVp8upQlzKPka1zDrw_bSDbXMEgb0ws",
+            authDomain: "ffgfg-807b9.firebaseapp.com",
+            projectId: "ffgfg-807b9",
+            storageBucket: "ffgfg-807b9.firebasestorage.app",
+            messagingSenderId: "793325521191",
+            appId: "1:793325521191:web:5718006ba598bf294b0102",
+            measurementId: "G-NX5RFZK1DX"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
         const { useState, useEffect, useRef } = React;
 
         // --- Icons ---
@@ -371,12 +390,12 @@
             
             const playlist = [
                 "./music.mp3",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio -03-16 at 6.49.03 PM.mpeg",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio 202at 7.57.44 PM.mpeg",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio 2026-02-13 at 2.38.29 PM.mp4",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio 2026-03-09 at 8.33.41 PM.mp4",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio 2026-03-20 at 6.31.59 PM.mpeg",
-                "file:///c:/Users/2023/Desktop/InstallTmp/WhatsApp Audio 2026-03-19 at 8.02.38 PM.mpeg"
+                "./WhatsApp Audio -03-16 at 6.49.03 PM.mpeg",
+                "./WhatsApp Audio 202at 7.57.44 PM.mpeg",
+                "./WhatsApp Audio 2026-02-13 at 2.38.29 PM.mp4",
+                "./WhatsApp Audio 2026-03-09 at 8.33.41 PM.mp4",
+                "./WhatsApp Audio 2026-03-20 at 6.31.59 PM.mpeg",
+                "./WhatsApp Audio 2026-03-19 at 8.02.38 PM.mpeg"
             ];
             const [currentSongIndex, setCurrentSongIndex] = useState(0);
 
@@ -638,6 +657,7 @@
                     {/* Envelope Letter Modal */}
                     {showLetter && <EnvelopeMessage onClose={() => setShowLetter(false)} />}
                     <MiniMessages />
+                    <WhatsAppSimulation />
 
                     {/* Hero Section */}
                     <section className="min-h-screen flex flex-col items-center justify-center text-center p-6 relative z-10">
@@ -868,7 +888,6 @@
                                 <p>بصي يا حبيبتي، إحنا أهه عارفين بعض من زمان، ويوم ما دخلتي حياتي كانت فجأة ومش مترتبة، جت صدفة بس وحياة ربنا أحسن صدفة وأجمل حاجة حصلت في حياتي عشان عرفتني على أجمل بنت وأحن وأطيب قلب يا نور عيني 🥹♥️♥️</p>
                                 <p>عايز أقولك إني من يوم ما عرفتك وأنتي بقيتي كل حاجة ليا، بقيتي بنتي وحبيبتي وصاحبتي وكل دنيتي. أنتي بقيتي الحياة اللي عايش عشانها، أنا بحبك أوي، بحب حنيتك وكلامك ليا، بحب ضحكتك وبحب غيرتك عليا، بحبك كلك على بعضك كده. أنتي الحاجة الوحيدة اللي طلعت بيها م الدنيا دي، أنتي الأكسجين اللي بتنفسه 🥺♥️</p>
                                 <p>الأيام بتجري وأنتي معايا يا عمري، وإن شاء الله يا حياتي هنفضل مع بعض طول العمر ونبني حياتنا سوا 🏘🌎♥️😘</p>
-                                <p>لسه كام شهر وهنتم سنتين مع بعض يا روحي 👀♥️</p>
                                 <p>ربنا يخليكي ليا يا حتة مني ويديمك ليا يا نور عيني وما يحرمنيش منك أبداً يا حياتي 🌎🏘😘</p>
                             </div>
                             <div className="mt-12 flex justify-center pb-4">
@@ -1037,6 +1056,211 @@
                             </div>
                         )}
                     </div>
+                </div>
+            );
+        }
+
+        function WhatsAppSimulation() {
+            const [isOpen, setIsOpen] = useState(false);
+            const [messages, setMessages] = useState([]);
+            const [input, setInput] = useState("");
+            const [isSimulatingTyping, setIsSimulatingTyping] = useState(false);
+            const messagesEndRef = useRef(null);
+            const [otherUserPresence, setOtherUserPresence] = useState({ online: false, typing: false });
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentUser = urlParams.get('user') === 'sherif' ? "شريف" : "نوران";
+            const otherUser = currentUser === "شريف" ? "نوران" : "شريف";
+
+            const otherUserPresenceRef = useRef({ online: false, typing: false });
+            const latestOtherActive = useRef(0);
+
+            const sherifReplies = [
+                "بموت فيكي يا أجمل صدفة في حياتي 🥺",
+                "مفيش كلام يوصف حبي ليكي يا نور عينى ❤️",
+                "يا روحي وعمري أنتي، ربنا يديمك نعمة 💍",
+                "أنا دايماً معاكي وفي ضهرك يا حبيبتي 💪",
+                "بتوحشيني في كل لحظة مش بشوفك فيها ✨",
+                "أنتي دنيتي وكل حاجة ليّا 😘",
+                "كفاية عليا إنك في حياتي يا نبض قلبي ❤️",
+                "لو الأيام كلها معاكي مش هتكفيني والله 😍",
+            ];
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            }
+
+            useEffect(() => {
+                if (!isOpen) return;
+                const heartBeat = () => {
+                    db.collection('presence').doc(currentUser).set({
+                        lastActive: Date.now(),
+                        isTyping: input.length > 0
+                    }, { merge: true });
+                };
+                heartBeat();
+                const interval = setInterval(heartBeat, 4000);
+                return () => clearInterval(interval);
+            }, [isOpen, input]);
+
+            useEffect(() => {
+                const unsubscribe = db.collection('presence').doc(otherUser).onSnapshot((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        latestOtherActive.current = data.lastActive || 0;
+                        const isOnline = (Date.now() - latestOtherActive.current) < 12000;
+                        const newPresence = { online: isOnline, typing: isOnline && data.isTyping };
+                        setOtherUserPresence(newPresence);
+                        otherUserPresenceRef.current = newPresence;
+                    }
+                });
+
+                const checkInterval = setInterval(() => {
+                    const isOnline = (Date.now() - latestOtherActive.current) < 12000;
+                    setOtherUserPresence(prev => {
+                        const newPresence = { online: isOnline, typing: isOnline && prev.typing };
+                        otherUserPresenceRef.current = newPresence;
+                        return newPresence;
+                    });
+                }, 3000);
+
+                return () => { unsubscribe(); clearInterval(checkInterval); };
+            }, []);
+
+            useEffect(() => {
+                const unsubscribe = db.collection('messages')
+                    .orderBy('timestamp', 'asc')
+                    .onSnapshot((snapshot) => {
+                        const msgs = [];
+                        snapshot.forEach((doc) => {
+                            msgs.push({ id: doc.id, ...doc.data() });
+                        });
+                        setMessages(msgs);
+                        
+                        if (msgs.length > 0) {
+                            const lastMsg = msgs[msgs.length - 1];
+                            if (lastMsg.sender !== currentUser) {
+                                try {
+                                    const audio = new Audio("https://cdn.pixabay.com/download/audio/2021/08/04/audio_34e00f9fc4.mp3?filename=message-incoming-132126.mp3");
+                                    audio.volume = 0.5;
+                                    audio.play().catch(e => console.log(e));
+                                } catch(e) {}
+                            }
+                        }
+                    }, (error) => {
+                        console.error("Firebase Error:", error);
+                    });
+                
+                return () => unsubscribe();
+            }, []);
+
+            const showTyping = otherUserPresence.typing || isSimulatingTyping;
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages, isOpen, showTyping]);
+
+            const handleSend = () => {
+                if (!input.trim()) return;
+                
+                const newMsg = {
+                    text: input,
+                    sender: currentUser,
+                    time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'}),
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                db.collection('messages').add(newMsg);
+                setInput("");
+                
+                if (!otherUserPresenceRef.current.online) {
+                    setIsSimulatingTyping(true);
+                    setTimeout(() => {
+                        const randomReply = sherifReplies[Math.floor(Math.random() * sherifReplies.length)];
+                        const replyMsg = { 
+                            text: randomReply, 
+                            sender: otherUser,
+                            time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'}),
+                            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                        db.collection('messages').add(replyMsg);
+                        setIsSimulatingTyping(false);
+                    }, 1500 + Math.random() * 2000);
+                }
+            };
+
+            return (
+                <div className="fixed bottom-6 left-6 md:bottom-10 md:left-10 z-[110]" dir="rtl">
+                    {!isOpen ? (
+                        <button onClick={() => setIsOpen(true)} className="w-16 h-16 md:w-20 md:h-20 bg-[#25D366] rounded-full shadow-[0_0_20px_rgba(37,211,102,0.6)] cursor-pointer flex items-center justify-center hover:scale-110 transition-transform animate-bounce border-2 border-white/20 text-white leading-none">
+                            <svg viewBox="0 0 32 32" className="w-10 h-10 fill-current ml-1 mt-1" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16.01 2.008c-7.732 0-14.004 6.273-14.004 14.005 0 2.503.655 4.909 1.888 7.025l-2.022 7.382 7.558-1.982c2.054 1.127 4.364 1.722 6.745 1.722 7.732 0 14.006-6.273 14.006-14.006.002-7.732-6.273-14.146-14.171-14.146zm7.846 20.076c-.328.92-1.928 1.767-2.68 1.85-.609.066-1.42.158-4.482-1.11-3.69-1.53-6.071-5.323-6.257-5.572-.186-.246-1.492-1.986-1.492-3.79s.942-2.69 1.284-3.056c.343-.365.748-.458.995-.458.248 0 .495.006.711.016.23.01.539-.089.843.645.311.75.98 2.392 1.056 2.544.078.15.112.333.024.499-.088.165-.133.266-.264.401-.132.134-.275.31-.397.417-.133.118-.266.246-.118.502.148.257.662 1.096 1.427 1.782.984.883 1.802 1.155 2.062 1.28.259.124.412.102.564-.067.153-.169.658-.767.834-1.028.176-.262.353-.217.585-.131.233.086 1.474.695 1.725.822.251.125.419.186.481.289.062.103.062.604-.266 1.524z"/>
+                            </svg>
+                        </button>
+                    ) : (
+                        <div className="bg-[#e5ddd5] w-[90vw] md:w-[350px] h-[75vh] md:h-[500px] max-h-[80vh] rounded-3xl shadow-[0_15px_50px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col font-sans animate-fade-in relative z-[120] border border-slate-700">
+                            {/* Header */}
+                            <div className="bg-[#075e54] text-white p-3 flex items-center justify-between shadow-md relative z-20">
+                                <div className="flex items-center gap-3">
+                                    <button onClick={() => setIsOpen(false)} className="text-white hover:text-slate-200 ml-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                    </button>
+                                    <div className="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center text-slate-500 overflow-hidden relative border-2 border-white/20">
+                                        <div className="absolute inset-0 bg-slate-800 text-white flex items-center justify-center font-bold text-lg">{otherUser === "شريف" ? "ش" : "ن"}</div>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-lg leading-tight">{otherUser} ❤️</h3>
+                                        <p className="text-xs text-green-200">{showTyping ? "يكتب الآن..." : (otherUserPresence.online ? "متصل الآن" : "غير متصل")}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Chat Body */}
+                            <div className="flex-1 p-4 overflow-y-auto relative scroll-smooth flex flex-col gap-3">
+                                <div className="absolute inset-0 bg-[#e5ddd5] z-0 opacity-90" style={{backgroundImage: "url('https://i.pinimg.com/736x/8c/98/99/8c98994518b575bfd8c949e91d20548b.jpg')", opacity: 0.25, backgroundSize: "cover"}}></div>
+                                {messages.map((m) => (
+                                    <div key={m.id} className={`max-w-[80%] rounded-xl p-2.5 shadow-sm relative z-10 text-sm md:text-base ${m.sender === currentUser ? 'bg-[#dcf8c6] self-end rounded-tl-none text-slate-800' : 'bg-white self-start rounded-tr-none text-slate-800'}`}>
+                                        <div className="text-xs text-slate-400 font-bold mb-1 opacity-70">{m.sender}</div>
+                                        <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
+                                        <div className="text-[10px] text-slate-500 mt-1 flex justify-end gap-1 items-center">
+                                            {m.time}
+                                            {m.sender === currentUser && (
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                                {showTyping && (
+                                    <div className="bg-white self-start rounded-xl rounded-tr-none p-2.5 shadow-sm relative z-10 w-16 h-10 flex items-center justify-center gap-1.5 text-slate-800">
+                                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: "0ms"}}></div>
+                                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: "150ms"}}></div>
+                                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: "300ms"}}></div>
+                                    </div>
+                                )}
+                                <div ref={messagesEndRef} className="pb-2 relative z-10"></div>
+                            </div>
+
+                            {/* Input Area */}
+                            <div className="bg-[#f0f0f0] p-2 flex items-center gap-2 relative z-20">
+                                <div className="flex-1 bg-white rounded-full flex items-center px-4 py-2 shadow-sm border border-slate-200">
+                                    <input 
+                                        type="text"
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                                        placeholder="اكتبي رسالتك..."
+                                        className="flex-1 outline-none border-none bg-transparent text-slate-800 placeholder-slate-400 text-sm md:text-base w-full"
+                                    />
+                                </div>
+                                <button 
+                                    onClick={handleSend}
+                                    className={`w-12 h-12 rounded-full flex items-center justify-center shadow-md transition-colors ${input.trim() ? 'bg-[#00a884] hover:bg-[#075e54]' : 'bg-slate-400'} text-white shrink-0`}
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="mr-1 -ml-1"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             );
         }
